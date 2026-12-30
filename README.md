@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Foreign Policy Scraper API by Piloterr – scrape Foreign Policy data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=foreignpolicy-scraper"><img src="images/banner.png" alt="Foreign Policy Scraper API by Piloterr – scrape Foreign Policy data as JSON" width="100%"></a>
 </p>
 
 # Foreign Policy Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=foreignpolicy-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Foreign Policy Scraper API** lets you extract public data from Foreign Policy as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Foreign Policy Article API** — Read one Foreign Policy story: headline, byline, timestamps, and paragraphs.
-- **Foreign Policy Search API** — List Foreign Policy stories from the front page or a keyword.
+- **Foreign Policy Article API** — Read a Foreign Policy article from its URL as JSON: headline, author, dates, section and body paragraphs, to study international affairs analysis.
+- **Foreign Policy Search API** — List Foreign Policy headlines and links from the home page or any section page, filtered by keyword, to track international affairs coverage.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Foreign Policy Article API](#foreign-policy-article-api) | `/v2/foreignpolicy/article` | 100 | Read one Foreign Policy story |
-| [Foreign Policy Search API](#foreign-policy-search-api) | `/v2/foreignpolicy/search` | 100 | List Foreign Policy stories from the front page or a keyword. |
+| [Foreign Policy Article API](#foreign-policy-article-api) | `/v2/foreignpolicy/article` | 100 | Read a Foreign Policy article from its URL as JSON |
+| [Foreign Policy Search API](#foreign-policy-search-api) | `/v2/foreignpolicy/search` | 100 | List Foreign Policy headlines and links from the home page or any section page, filtered by keyword, to track international affairs coverage. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=foreignpolicy-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Foreign Policy Article API
 
-Read one Foreign Policy story: headline, byline, timestamps, and paragraphs.
+Read a Foreign Policy article from its URL as JSON: headline, author, dates, section and body paragraphs, to study international affairs analysis.
 
 `GET | POST https://api.piloterr.com/v2/foreignpolicy/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Foreign Policy story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Foreign Policy article URL. |
+| `query` | string | ✅ | Full URL of a foreignpolicy.com article, or its path starting with a slash, such as a url value returned by Foreign Policy Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/foreignpolicy/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://foreignpolicy.com/2026/11/30/spain-election-right-wing-vox-abascal-feijoo/",
+        "query": "https://foreignpolicy.com/2026/12/25/trump-trade-war-tariffs-second-term-deficit-china/",
     },
     timeout=120,
 )
@@ -87,11 +87,14 @@ type ForeignPolicyArticle = {
   authors?: string[];
   section?: string;
   paragraphs?: string[];
+  updated_at?: string;
   published_at?: string;
+  description?: string;
+  image_url?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://foreignpolicy.com/2026/11/30/spain-election-right-wing-vox-abascal-feijoo/",
+  "query": "https://foreignpolicy.com/2026/12/25/trump-trade-war-tariffs-second-term-deficit-china/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/foreignpolicy/article?${params}`, {
@@ -112,7 +115,7 @@ POST https://api.piloterr.com/v2/foreignpolicy/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://foreignpolicy.com/2026/11/30/spain-election-right-wing-vox-abascal-feijoo/"}
+{"query": "https://foreignpolicy.com/2026/12/25/trump-trade-war-tariffs-second-term-deficit-china/"}
 ```
 </details>
 
@@ -122,17 +125,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://foreignpolicy.com/2026/11/30/spain-election-right-wing-vox-abascal-feijoo/",
-  "title": "Spain’s Rightward Turn Will Mean a Very Different Foreign Policy",
+  "url": "https://foreignpolicy.com/2026/12/25/trump-trade-war-tariffs-second-term-deficit-china/",
+  "title": "What Has Trump’s Trade War Ever Done For Us?",
   "authors": [
     "example"
   ],
   "section": "Analysis",
   "paragraphs": [
-    "Get audio access with any FP subscription.",
-    "A surge of right-wing votes ended the polarizing and controversial leftist premiership of Spain’s Pedro Sánchez in national elections Sun…"
+    "After almost two years of U.S. President Donald Trump’s ramped up war on trade in his second term, a far question to ask is: Has the tari…",
+    "The short answer appears to be no: Tariffs levied under at least five different legal authorities have failed to shrink the U.S. goods tr…"
   ],
-  "published_at": "2026-11-30T18:20:08Z"
+  "updated_at": "2026-12-25T11:00:04Z",
+  "published_at": "2026-12-25T11:00:04Z"
 }
 ```
 
@@ -140,16 +144,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `paragraphs` | string[] |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names of the authors, when the page credits them. |
+| `section` | string | Editorial section of the piece, such as Analysis or Infographic, when present. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update in ISO 8601 form, when present. |
+| `published_at` | string | Publication date and time in ISO 8601 form, when present. |
+| `description` | string | Short summary published with the article, when present. |
+| `image_url` | string | URL of the main image, when present. |
 
 ## Foreign Policy Search API
 
-List Foreign Policy stories from the front page or a keyword.
+List Foreign Policy headlines and links from the home page or any section page, filtered by keyword, to track international affairs coverage.
 
 `GET | POST https://api.piloterr.com/v2/foreignpolicy/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -157,8 +164,8 @@ List Foreign Policy stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Foreign Policy URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Keyword matched against the headlines of the Foreign Policy home page, or a full foreignpolicy.com URL whose article links you want. Leave empty for the home page. Several words must all appear in the headline. |
+| `page` | number | — | Page of the result list, starting at 1, with 20 links per page. |
 
 ### Python example
 
@@ -171,7 +178,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/foreignpolicy/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://foreignpolicy.com",
+        "query": "Trump",
     },
     timeout=120,
 )
@@ -199,7 +206,7 @@ type ForeignPolicySearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://foreignpolicy.com",
+  "query": "Trump",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/foreignpolicy/search?${params}`, {
@@ -220,7 +227,7 @@ POST https://api.piloterr.com/v2/foreignpolicy/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://foreignpolicy.com"}
+{"query": "Trump"}
 ```
 </details>
 
@@ -232,8 +239,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://foreignpolicy.com/2026/11/30/spain-election-right-wing-vox-abascal-feijoo/",
-      "title": "Spain’s Rightward Turn Will Mean a Very Different Foreign Policy"
+      "url": "https://foreignpolicy.com/2026/12/23/trump-cuba-drones-military-action-guantanamo-bay-congress/",
+      "title": "Trump's Cuba tensions"
+    },
+    {
+      "url": "https://foreignpolicy.com/2026/12/18/un-secretary-general-race-deadlock-vote-guterres-successor/",
+      "title": "Deadlock over U.N. secretary-general"
     }
   ],
   "pagination": {
@@ -250,10 +261,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Links found on the page. Each has title (headline), url (article address) and, when the link holds a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (links returned), total_results, total_pages and next (null for this endpoint). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -287,7 +298,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Foreign Policy plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Foreign Policy plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=foreignpolicy-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -303,11 +314,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/foreignpolicy/article` **100**, `/v2/foreignpolicy/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/foreignpolicy/article` **100**, `/v2/foreignpolicy/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=foreignpolicy-scraper) for plans.
 
 ### What data does the Foreign Policy API return?
 
-Each endpoint returns structured JSON: **Foreign Policy Article** — `url`, `title`, `authors`, `section`, `paragraphs`, `published_at`; **Foreign Policy Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **Foreign Policy Article** — `url`, `title`, `authors`, `section`, `paragraphs`, `updated_at`; **Foreign Policy Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Foreign Policy results?
 
@@ -346,20 +357,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=foreignpolicy-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=foreignpolicy-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=foreignpolicy-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=foreignpolicy-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Foreign Policy is a trademark of its respective owner. This repository is not affiliated with or endorsed by Foreign Policy. Examples are released under the MIT license.</sub>

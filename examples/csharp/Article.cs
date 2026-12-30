@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://foreignpolicy.com/2026/11/30/spain-election-right-wing-vox-abascal-feijoo/");
+    "query=" + Uri.EscapeDataString("https://foreignpolicy.com/2026/12/25/trump-trade-war-tariffs-second-term-deficit-china/");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/foreignpolicy/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

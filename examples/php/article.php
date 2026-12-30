@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://foreignpolicy.com/2026/11/30/spain-election-right-wing-vox-abascal-feijoo/',
+    'query' => 'https://foreignpolicy.com/2026/12/25/trump-trade-war-tariffs-second-term-deficit-china/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/foreignpolicy/article?' . $params);

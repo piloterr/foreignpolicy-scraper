@@ -5,4 +5,4 @@ set -euo pipefail
 
 curl -sS --fail-with-body -G "https://api.piloterr.com/v2/foreignpolicy/article" \
   -H "x-api-key: ${PILOTERR_API_KEY}" \
-  --data-urlencode query=https://foreignpolicy.com/2026/11/30/spain-election-right-wing-vox-abascal-feijoo/
+  --data-urlencode query=https://foreignpolicy.com/2026/12/25/trump-trade-war-tariffs-second-term-deficit-china/
